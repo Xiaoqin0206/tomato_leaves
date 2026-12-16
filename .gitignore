@@ -1,0 +1,28 @@
+# ===== 不上传：数据集（206MB，可从 Kaggle 自行下载）=====
+data/
+
+# ===== 不上传：原始参考（团队内部资料）=====
+cnn_train.py
+notebookc839600028.ipynb
+报告模版.docx
+报告（模拟数据）.docx
+番茄.pptx
+
+# ===== runs/：保留小体积结果，忽略大文件 =====
+# 模型权重（约 20MB/个，体积随训练次数累积）
+runs/**/*.pt
+# 配置快照（由 config.yaml 生成，冗余）
+runs/**/config_snapshot.yaml
+# done 标记（无用小文件）
+runs/**/done.txt
+
+# ===== 本会话遗留物 =====
+memory/
+__pycache__/
+*.pyc
+.claude/
+
+# ===== 系统/编辑器 =====
+Thumbs.db
+desktop.ini
+.DS_Store

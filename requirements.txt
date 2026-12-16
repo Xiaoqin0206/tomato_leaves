@@ -1,0 +1,8 @@
+torch>=2.0
+torchvision>=0.15
+numpy
+pyyaml
+pillow
+# matplotlib 与 scikit-learn 暂不安装：
+# - 评估由队友负责（若他们需要可自行加）
+# - 训练曲线以 CSV 输出，可用 Excel/后续工具画图

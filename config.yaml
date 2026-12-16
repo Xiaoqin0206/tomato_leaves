@@ -1,0 +1,65 @@
+# ============================================================
+# 番茄叶病分类项目 全局配置
+# 所有路径、超参数、随机种子集中在此，脚本中不许出现硬编码数值
+# ============================================================
+
+# ---------- 随机种子（保证可复现） ----------
+seed: 42
+
+# ---------- 数据路径（相对项目根目录，pathlib 处理） ----------
+paths:
+  data_root: data            # 原始数据根（你手动移入 train/ 和 val/ 之后生效）
+  train_dir: data/train
+  val_dir: data/val
+  test_dir: data/test        # 由 make_test_split.py 从 train 分层抽取生成
+  splits_dir: splits         # 划分索引 json 输出位置
+
+# ---------- 数据集划分 ----------
+split:
+  # test 集从 train 分层抽样：每个类别抽 15%，seed 固定
+  test_ratio: 0.15
+  # 划分完成后写入 splits/split.json（记录每个文件的类别与去向）
+  save_to: splits/split.json
+
+# ---------- 图像预处理 ----------
+image:
+  size: [128, 128]           # [高, 宽]，与旧版 cnn_train.py 的 128x128 一致，控制 CPU 训练时长
+  channels: 3
+
+# ---------- 通用训练超参（三个模型共用，个别模型差异写入各自小节） ----------
+training:
+  batch_size: 32
+  epochs: 15
+  lr: 0.001
+  num_workers: 0             # Windows 下固定 0，避免 spawn 问题
+  # 训练日志与结果输出根目录
+  runs_dir: runs
+
+# ---------- 三种 CNN 模型 ----------
+# freeze: true = 冻结预训练主干只训分类头（notebook 的 DenseNet 方案，CPU 提速关键）
+models:
+  simple_cnn:
+    enabled: true
+    # 基线：3 个卷积块（32-16-8），对标 cnn_train.py 的结构
+    epochs: 10
+    lr: 0.001
+  resnet18:
+    enabled: true
+    # torchvision 预训练权重，先冻结只训头（快）；若精度不满意再改 freeze: false 全量微调
+    freeze: true
+    epochs: 15
+    lr: 0.0001               # 预训练模型用更小学习率
+  mobilenet_v3_small:
+    enabled: true
+    # 轻量对比模型，同样先冻结
+    freeze: true
+    epochs: 15
+    lr: 0.0001
+
+# ---------- 训练输出目录约定 ----------
+# runs/<模型名>_<时间戳>/ 内含：
+#   config_snapshot.yaml   本次运行用的配置快照
+#   history.csv            逐 epoch 的 train/val loss 与 accuracy（可用 Excel 画曲线）
+#   best_model.pt          验证集 accuracy 最高的权重
+#   metrics.json           最终指标（用 numpy 手算，无需 sklearn）
+#   confusion_matrix.csv   混淆矩阵（10x10，行=真实类别，列=预测类别）
